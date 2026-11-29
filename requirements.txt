@@ -10,3 +10,6 @@ matplotlib
 seaborn
 Pillow
 tqdm
+pyyaml
+
+

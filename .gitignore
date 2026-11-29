@@ -1,0 +1,19 @@
+# Težine modela i checkpointi (nikad ne gurati na GitHub)
+*.pth
+*.pt
+*.ckpt
+*.onnx
+checkpoints/
+
+# Podaci i arhive
+data/
+dataset/
+*.zip
+
+# Python i Jupyter smeće
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
