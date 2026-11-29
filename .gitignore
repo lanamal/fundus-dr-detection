@@ -6,8 +6,8 @@
 checkpoints/
 
 # Podaci i arhive
-data/
-dataset/
+/data/
+/dataset/
 *.zip
 
 # Python i Jupyter smeće
