@@ -21,13 +21,27 @@ def main():
     parser.add_argument("--data_dir", type=str, required=True)
     parser.add_argument("--checkpoint_dir", type=str, default="checkpoints")
     parser.add_argument("--results_dir", type=str, default="results")
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--skip_if_exists", action="store_true")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    seed_everything(int(cfg["seed"]))
 
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+        if not cfg["experiment_name"].endswith(f"_seed{args.seed}"):
+            cfg["experiment_name"] = f"{cfg['experiment_name']}_seed{args.seed}"
+
+    exp_name = cfg["experiment_name"]
+    metrics_path = os.path.join(args.results_dir, f"{exp_name}_metrics.json")
+
+    if args.skip_if_exists and os.path.exists(metrics_path):
+        print(f"[SKIP] Već postoji: {metrics_path}")
+        return
+
+    seed_everything(int(cfg["seed"]))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Uređaj: {device} | Eksperiment: {cfg['experiment_name']}")
+    print(f"Uređaj: {device} | Eksperiment: {exp_name} | Seed: {cfg['seed']}")
 
     splits_df = pd.read_csv(cfg["splits_csv"])
     path_map = build_path_map(args.data_dir, cfg["dataset"])
@@ -51,7 +65,7 @@ def main():
         drop_rate=float(cfg.get("drop_rate", 0.2)),
     ).to(device)
 
-    ckpt_path = os.path.join(args.checkpoint_dir, f"{cfg['experiment_name']}_best.pth")
+    ckpt_path = os.path.join(args.checkpoint_dir, f"{exp_name}_best.pth")
     history, best_val_qwk, best_epoch = train_model(
         model=model,
         train_loader=train_loader,
@@ -62,7 +76,6 @@ def main():
         checkpoint_path=ckpt_path,
     )
 
-    # Finalna evaluacija na TEST skupu sa najboljim checkpointom
     print("\nUčitavam najbolji checkpoint za test evaluaciju...")
     model.load_state_dict(torch.load(ckpt_path, map_location=device))
     criterion = nn.CrossEntropyLoss()
@@ -73,7 +86,6 @@ def main():
     )
     test_metrics = compute_metrics(y_true, y_pred, y_probs)
 
-    exp_name = cfg["experiment_name"]
     results_payload = {
         "config": cfg,
         "best_epoch": best_epoch,
@@ -83,9 +95,9 @@ def main():
         "history": history,
     }
 
-    metrics_path = os.path.join(args.results_dir, f"{exp_name}_metrics.json")
     cm_path = os.path.join(args.results_dir, f"{exp_name}_cm.png")
     curves_path = os.path.join(args.results_dir, f"{exp_name}_curves.png")
+    preds_path = os.path.join(args.results_dir, f"{exp_name}_preds.csv")
 
     save_json(results_payload, metrics_path)
     save_confusion_matrix_plot(
@@ -97,13 +109,23 @@ def main():
         history, curves_path, title=f"Trening krive - {exp_name}"
     )
 
+    preds_df = pd.DataFrame({
+        "y_true": y_true,
+        "y_pred": y_pred,
+        "p0": y_probs[:, 0],
+        "p1": y_probs[:, 1],
+        "p2": y_probs[:, 2],
+        "p3": y_probs[:, 3],
+        "p4": y_probs[:, 4],
+    })
+    preds_df.to_csv(preds_path, index=False)
+
     print("\n=== TEST REZULTATI ===")
     print(f"QWK:           {test_metrics['qwk']}")
     print(f"Macro F1:      {test_metrics['macro_f1']}")
     print(f"Accuracy:      {test_metrics['accuracy']}")
     print(f"Referable DR:  {test_metrics['referable_dr']}")
     print(f"Pratt check:   {test_metrics['pratt_check']}")
-    print(f"Sačuvano u:    {metrics_path}")
 
 
 if __name__ == "__main__":

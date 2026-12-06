@@ -1,0 +1,25 @@
+experiment_name: swin_tiny_kaggle
+
+dataset: kaggle
+splits_csv: splits/kaggle_splits.csv
+class_weights_csv: splits/class_weights.csv
+id_col: id_code
+img_size: 224
+num_classes: 5
+
+model_name: swin_tiny_patch4_window7_224
+pretrained: true
+drop_rate: 0.2
+
+seed: 42
+batch_size: 32
+epochs: 25
+lr: 0.0003
+weight_decay: 0.0001
+num_workers: 2
+
+use_weighted_loss: true
+use_weighted_sampler: false
+
+early_stopping_patience: 6
+scheduler: cosine
