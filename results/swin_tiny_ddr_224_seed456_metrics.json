@@ -1,0 +1,180 @@
+{
+  "config": {
+    "experiment_name": "swin_tiny_ddr_224_seed456",
+    "dataset": "ddr",
+    "splits_csv": "splits/ddr_splits.csv",
+    "class_weights_csv": "splits/class_weights.csv",
+    "id_col": "filename",
+    "num_classes": 5,
+    "pretrained": true,
+    "drop_rate": 0.2,
+    "seed": 456,
+    "epochs": 25,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "num_workers": 2,
+    "use_weighted_loss": true,
+    "use_weighted_sampler": false,
+    "early_stopping_patience": 6,
+    "scheduler": "cosine",
+    "crop_borders": false,
+    "model_name": "swin_tiny_patch4_window7_224",
+    "img_size": 224,
+    "batch_size": 32,
+    "preprocessing": "none"
+  },
+  "best_epoch": 1,
+  "best_val_qwk": 0.3573,
+  "test_loss": 1.5453,
+  "test_metrics": {
+    "qwk": 0.2473,
+    "macro_f1": 0.1448,
+    "accuracy": 0.4678,
+    "per_class": {
+      "0 - No DR": {
+        "precision": 0.5488,
+        "recall": 0.9392,
+        "f1": 0.6928,
+        "support": 1843
+      },
+      "1 - Mild": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 189
+      },
+      "2 - Moderate": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1344
+      },
+      "3 - Severe": {
+        "precision": 0.0176,
+        "recall": 0.1408,
+        "f1": 0.0313,
+        "support": 71
+      },
+      "4 - Proliferative DR": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 275
+      }
+    },
+    "confusion_matrix": [
+      [
+        1731,
+        0,
+        0,
+        112,
+        0
+      ],
+      [
+        128,
+        0,
+        0,
+        61,
+        0
+      ],
+      [
+        1093,
+        0,
+        0,
+        251,
+        0
+      ],
+      [
+        61,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        141,
+        0,
+        0,
+        134,
+        0
+      ]
+    ],
+    "referable_dr": {
+      "sensitivity": 0.2337,
+      "specificity": 0.9149,
+      "roc_auc": 0.6721,
+      "tn_fp_fn_tp": [
+        1859,
+        173,
+        1295,
+        395
+      ]
+    },
+    "pratt_check": {
+      "predicted_counts_per_class": {
+        "0": 3154,
+        "1": 0,
+        "2": 0,
+        "3": 568,
+        "4": 0
+      },
+      "never_predicted_classes": [
+        1,
+        2,
+        4
+      ],
+      "collapsed_to_single_class": false
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.6108,
+      "val_loss": 1.5471,
+      "val_qwk": 0.3573,
+      "val_macro_f1": 0.155
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.6093,
+      "val_loss": 1.6139,
+      "val_qwk": 0.0,
+      "val_macro_f1": 0.0273
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.6209,
+      "val_loss": 1.5992,
+      "val_qwk": 0.0003,
+      "val_macro_f1": 0.0273
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.6132,
+      "val_loss": 1.4898,
+      "val_qwk": 0.0119,
+      "val_macro_f1": 0.1826
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.5852,
+      "val_loss": 1.479,
+      "val_qwk": 0.0,
+      "val_macro_f1": 0.1328
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.6137,
+      "val_loss": 1.5284,
+      "val_qwk": 0.0,
+      "val_macro_f1": 0.1328
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.616,
+      "val_loss": 1.6082,
+      "val_qwk": 0.0,
+      "val_macro_f1": 0.0273
+    }
+  ]
+}

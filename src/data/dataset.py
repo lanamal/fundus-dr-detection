@@ -1,3 +1,4 @@
+from src.data.preprocessing import apply_preprocessing
 import glob
 import os
 import albumentations as A
@@ -73,11 +74,23 @@ def get_transforms(img_size: int = 224):
 
 
 class RetinopathyDataset(Dataset):
-    def __init__(self, df: pd.DataFrame, id_col: str, path_map: dict, transform=None):
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        id_col: str,
+        path_map: dict,
+        transform=None,
+        preprocessing: str = "none",
+        crop_borders: bool = False,
+        img_size: int = 224,
+    ):
         self.df = df.reset_index(drop=True)
         self.id_col = id_col
         self.path_map = path_map
         self.transform = transform
+        self.preprocessing = preprocessing
+        self.crop_borders = crop_borders
+        self.img_size = img_size
 
         missing = [k for k in self.df[self.id_col] if k not in self.path_map]
         if missing:
@@ -96,6 +109,14 @@ class RetinopathyDataset(Dataset):
         with Image.open(img_path) as img:
             image = np.array(img.convert("RGB"))
 
+        if self.crop_borders or self.preprocessing != "none":
+            image = apply_preprocessing(
+                image,
+                method=self.preprocessing,
+                crop_borders=self.crop_borders,
+                target_size=self.img_size,
+            )
+
         if self.transform is not None:
             image = self.transform(image=image)["image"]
 
@@ -111,6 +132,8 @@ def create_dataloaders(
     num_workers: int = 2,
     use_weighted_sampler: bool = False,
     class_weights: list = None,
+    preprocessing: str = "none",
+    crop_borders: bool = False,
 ):
     train_tf, val_tf = get_transforms(img_size=img_size)
 
@@ -118,9 +141,18 @@ def create_dataloaders(
     val_df = splits_df[splits_df["split"] == "val"].reset_index(drop=True)
     test_df = splits_df[splits_df["split"] == "test"].reset_index(drop=True)
 
-    train_ds = RetinopathyDataset(train_df, id_col, path_map, transform=train_tf)
-    val_ds = RetinopathyDataset(val_df, id_col, path_map, transform=val_tf)
-    test_ds = RetinopathyDataset(test_df, id_col, path_map, transform=val_tf)
+    train_ds = RetinopathyDataset(
+        train_df, id_col, path_map, transform=train_tf,
+        preprocessing=preprocessing, crop_borders=crop_borders, img_size=img_size
+    )
+    val_ds = RetinopathyDataset(
+        val_df, id_col, path_map, transform=val_tf,
+        preprocessing=preprocessing, crop_borders=crop_borders, img_size=img_size
+    )
+    test_ds = RetinopathyDataset(
+        test_df, id_col, path_map, transform=val_tf,
+        preprocessing=preprocessing, crop_borders=crop_borders, img_size=img_size
+    )
 
     if use_weighted_sampler:
         if class_weights is None:

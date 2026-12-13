@@ -56,6 +56,8 @@ def main():
         num_workers=int(cfg.get("num_workers", 2)),
         use_weighted_sampler=bool(cfg.get("use_weighted_sampler", False)),
         class_weights=class_weights,
+        preprocessing=str(cfg.get("preprocessing", "none")),
+        crop_borders=bool(cfg.get("crop_borders", False)),
     )
 
     model = build_model(

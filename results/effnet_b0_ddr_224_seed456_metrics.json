@@ -1,0 +1,204 @@
+{
+  "config": {
+    "experiment_name": "effnet_b0_ddr_224_seed456",
+    "dataset": "ddr",
+    "splits_csv": "splits/ddr_splits.csv",
+    "class_weights_csv": "splits/class_weights.csv",
+    "id_col": "filename",
+    "num_classes": 5,
+    "pretrained": true,
+    "drop_rate": 0.2,
+    "seed": 456,
+    "epochs": 25,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "num_workers": 2,
+    "use_weighted_loss": true,
+    "use_weighted_sampler": false,
+    "early_stopping_patience": 6,
+    "scheduler": "cosine",
+    "crop_borders": false,
+    "model_name": "efficientnet_b0",
+    "img_size": 224,
+    "batch_size": 32,
+    "preprocessing": "none"
+  },
+  "best_epoch": 5,
+  "best_val_qwk": 0.8365,
+  "test_loss": 1.0935,
+  "test_metrics": {
+    "qwk": 0.6991,
+    "macro_f1": 0.4665,
+    "accuracy": 0.6569,
+    "per_class": {
+      "0 - No DR": {
+        "precision": 0.7184,
+        "recall": 0.9495,
+        "f1": 0.8179,
+        "support": 1843
+      },
+      "1 - Mild": {
+        "precision": 0.0786,
+        "recall": 0.0582,
+        "f1": 0.0669,
+        "support": 189
+      },
+      "2 - Moderate": {
+        "precision": 0.7343,
+        "recall": 0.3229,
+        "f1": 0.4486,
+        "support": 1344
+      },
+      "3 - Severe": {
+        "precision": 0.1944,
+        "recall": 0.6901,
+        "f1": 0.3034,
+        "support": 71
+      },
+      "4 - Proliferative DR": {
+        "precision": 0.6634,
+        "recall": 0.7309,
+        "f1": 0.6955,
+        "support": 275
+      }
+    },
+    "confusion_matrix": [
+      [
+        1750,
+        47,
+        39,
+        6,
+        1
+      ],
+      [
+        92,
+        11,
+        67,
+        16,
+        3
+      ],
+      [
+        582,
+        78,
+        434,
+        157,
+        93
+      ],
+      [
+        2,
+        2,
+        13,
+        49,
+        5
+      ],
+      [
+        10,
+        2,
+        38,
+        24,
+        201
+      ]
+    ],
+    "referable_dr": {
+      "sensitivity": 0.6,
+      "specificity": 0.935,
+      "roc_auc": 0.876,
+      "tn_fp_fn_tp": [
+        1900,
+        132,
+        676,
+        1014
+      ]
+    },
+    "pratt_check": {
+      "predicted_counts_per_class": {
+        "0": 2436,
+        "1": 140,
+        "2": 591,
+        "3": 252,
+        "4": 303
+      },
+      "never_predicted_classes": [],
+      "collapsed_to_single_class": false
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.3039,
+      "val_loss": 1.7792,
+      "val_qwk": 0.6426,
+      "val_macro_f1": 0.3148
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.3043,
+      "val_loss": 1.2412,
+      "val_qwk": 0.7606,
+      "val_macro_f1": 0.4165
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.0782,
+      "val_loss": 1.225,
+      "val_qwk": 0.7353,
+      "val_macro_f1": 0.4007
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.9439,
+      "val_loss": 1.0924,
+      "val_qwk": 0.7846,
+      "val_macro_f1": 0.4509
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.7948,
+      "val_loss": 0.8458,
+      "val_qwk": 0.8365,
+      "val_macro_f1": 0.4951
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.7467,
+      "val_loss": 1.1137,
+      "val_qwk": 0.8009,
+      "val_macro_f1": 0.445
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.6275,
+      "val_loss": 1.0663,
+      "val_qwk": 0.7896,
+      "val_macro_f1": 0.4956
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5735,
+      "val_loss": 1.0677,
+      "val_qwk": 0.7971,
+      "val_macro_f1": 0.4646
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.532,
+      "val_loss": 1.0987,
+      "val_qwk": 0.8181,
+      "val_macro_f1": 0.5003
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.4909,
+      "val_loss": 0.9949,
+      "val_qwk": 0.831,
+      "val_macro_f1": 0.5296
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.4339,
+      "val_loss": 0.9739,
+      "val_qwk": 0.8135,
+      "val_macro_f1": 0.5146
+    }
+  ]
+}
