@@ -1,0 +1,2 @@
+experiment,n_seeds,n_images,qwk_seed_mean,qwk_seed_std,macro_f1_seed_mean,macro_f1_seed_std,ens_qwk,ens_qwk_ci_lo,ens_qwk_ci_hi,ens_macro_f1,ens_macro_f1_ci_lo,ens_macro_f1_ci_hi,ens_accuracy,ref_sens,ref_spec,ref_auc,ref_sens_ci,ref_spec_ci,never_predicted
+effnet_b0_ddr_512,3,1744,0.6996,0.0213,0.5185,0.0187,0.7271,0.6965,0.7571,0.5274,0.4795,0.571,0.6967,0.7943,0.9301,0.9248,"[0.7564, 0.8299]","[0.9159, 0.9441]",[]

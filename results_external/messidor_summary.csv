@@ -1,0 +1,2 @@
+experiment,n_seeds,n_images,qwk_seed_mean,qwk_seed_std,macro_f1_seed_mean,macro_f1_seed_std,ens_qwk,ens_qwk_ci_lo,ens_qwk_ci_hi,ens_macro_f1,ens_macro_f1_ci_lo,ens_macro_f1_ci_hi,ens_accuracy,ref_sens,ref_spec,ref_auc,ref_sens_ci,ref_spec_ci,never_predicted
+effnet_b0_kaggle,5,1744,0.4954,0.0205,0.3632,0.0123,0.5194,0.4707,0.5641,0.352,0.3094,0.3889,0.6101,0.3829,0.9782,0.8088,"[0.3392, 0.4299]","[0.9696, 0.9866]",[]

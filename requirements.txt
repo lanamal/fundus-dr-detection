@@ -11,5 +11,8 @@ seaborn
 Pillow
 tqdm
 pyyaml
+scipy
+pypdfium2
+
 
 

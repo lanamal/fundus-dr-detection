@@ -17,3 +17,7 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+
+# Lokalne slike iz Svjetlosti (OCT)
+results_external/oct_*
+results_external/fig_week7_oct_predictions.png
