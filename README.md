@@ -110,7 +110,7 @@ Without any domain adaptation or fine-tuning, the 3-seed ensemble of **Efficient
 ### 4. Calibration, Operating Threshold & Error Analysis (`DDR EfficientNet-B0 512×512`)
 - **Temperature Scaling (T = 1.525):** Learned on DDR validation, cutting Expected Calibration Error (ECE) roughly in half across all datasets (`0.040 → 0.019` on DDR val, `0.079 → 0.035` on DDR test, and `0.143 → 0.069` on Messidor-2).
 - **Youden Operating Threshold (t = 0.385):** Selected strictly on DDR validation (`P(class 2–4) >= 0.385`), yielding **81.0% sensitivity / 95.5% specificity** on DDR test and **81.2% sensitivity / 90.1% specificity** on Messidor-2.
-- **Adjacent-Stage Error Structure:** `79.2%` of misclassifications on Messidor-2 occur between adjacent severity grades, and `92 of 94` missed referable cases are borderline `Moderate (2)` cases predicted as `Mild (1)` or `No DR (0)`—no `Severe (3)` cases were ever missed.
+- **Adjacent-Stage Error Structure:** `79.2%` of misclassifications on Messidor-2 occur between adjacent severity grades, and `92 of 94` missed referable cases are borderline `Moderate (2)` cases predicted as `Mild (1)` or `No DR (0)`-no `Severe (3)` cases were ever missed.
 
 ### 5. Visual Results & Grad-CAM Explainability
 
