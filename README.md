@@ -235,7 +235,6 @@ python gradcam_messidor.py
 - Expanded uncertainty quantification and clinician-in-the-loop review workflows.
 
 ---
-
 ## Conclusion
 
 Across internal benchmarks and zero-shot external validation on Messidor-2, **EfficientNet-B0 at `512×512` with retinal border cropping** provides the strongest balance of accuracy, calibration, and cross-domain generalization, while post-hoc temperature scaling and Youden thresholding make referable DR screening substantially more reliable.
