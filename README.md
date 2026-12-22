@@ -1,5 +1,7 @@
 <div align="center">
-
+    
+<img src="https://drive.google.com/thumbnail?id=14vNqbYu1Xz3lVqlZKG0ZMiyWBOmgA8BV&sz=w1000" alt="Team FOVELUM Logo" width="300"/>
+    
 # Deep-Learning Based Detection of Diabetic Retinopathy from Retinal Fundus Images
 
 **Team FOVELUM** · Faculty of Electrical Engineering, University of Sarajevo (2026/2027)  
@@ -8,6 +10,7 @@
 [![GitHub Repo](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/lanamal/fundus-dr-detection)
 [![Google Drive](https://img.shields.io/badge/Google%20Drive-Checkpoints%20%26%20Data-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/drive/folders/1PoMoTYy81WVv12QbulgGrLRlXQ7QCWL0?usp=sharing)
 [![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Mini App Demo](https://img.shields.io/badge/Mini%20App-Demo%20in%20Preparation-0A66C2?style=for-the-badge&logo=streamlit&logoColor=white)](TODO_DEMO_URL)
 
 ---
 
@@ -16,6 +19,21 @@
 | **Methods & Practical Applications of AI**<br>*(Metode i primjena vještačke inteligencije)* | Doc. dr Kenan Šehić<br>Vanr. prof. dr Amra Delić Halilović | Naida Hasović<br>Lana Malinov<br>Emir Memić<br>Alem Memić |
 
 </div>
+
+## Table of Contents
+- [Overview](#overview)
+- [Project Poster](#project-poster)
+- [Key Features & Methodology](#key-features--methodology)
+- [Repository Structure](#repository-structure)
+- [Datasets & Data Integrity](#datasets--data-integrity)
+- [Key Experimental Results](#key-experimental-results)
+- [Visual Results & Grad-CAM Explainability](#visual-results--grad-cam-explainability)
+- [Core Modules & Pipeline Artifacts](#core-modules--pipeline-artifacts)
+- [Installation & Usage](#installation--usage)
+- [Benchmark Environment & Reproducibility](#benchmark-environment--reproducibility)
+- [Troubleshooting & Known Limitations](#troubleshooting--known-limitations)
+- [Future Work](#future-work)
+- [Conclusion](#conclusion)
 
 ## Overview
 
@@ -30,34 +48,57 @@ Following an 8-week research and engineering plan, the project systematically ev
 
 *(All trained model checkpoints, preprocessed datasets, and supplementary project materials are archived in the [Google Drive Archive](https://drive.google.com/drive/folders/1PoMoTYy81WVv12QbulgGrLRlXQ7QCWL0?usp=sharing).)*
 
+*(Interactive mini web application / demo: in preparation — link will be added upon deployment.)*
+
+---
+
+## Project Poster
+
+<p align="center">
+  <img src="TODO_POSTER_PATH.png" alt="FOVELUM Project Poster" width="850"/>
+</p>
+
+---
+
+## Key Features & Methodology
+
+- **Unified Multi-Backbone Benchmarking:** Fair comparison across CNN (`EfficientNet-B0`, `ResNet50`) and Vision Transformer (`Swin-Tiny`) architectures.
+- **Preprocessing & Resolution Ablations:** Systematic study of image resolution and contrast/cropping pipelines (`Border Crop`, `CLAHE`, `Ben Graham`).
+- **Leakage-Free Validation & Ensembling:** Deduplicated splits, multi-seed runs, and bootstrap confidence intervals.
+- **External Zero-Shot Evaluation:** Domain-shift assessment on **Messidor-2** without target-domain fine-tuning.
+- **Clinical Calibration & Thresholding:** Temperature Scaling (ECE) and operating threshold selection on validation data only.
+- **Error & Explainability Suite:** Adjacent-grade error breakdown, missed referable case analysis, and ensemble Grad-CAM heatmaps.
+
 ---
 
 ## Repository Structure
 
-    fundus-dr-detection/
-    ├── configs/                  # YAML experiment configurations (APTOS & DDR backbones, resolutions, filters)
-    ├── notebooks/                # Exploratory Data Analysis (EDA) & Google Colab training/evaluation notebooks
-    ├── scripts/                  # Data preparation (DDR border cropping, OCT extraction) & helper utilities
-    ├── splits/                   # Leakage-free train/val/test CSV splits (kaggle_splits.csv, ddr_splits.csv)
-    ├── src/                      # Modular PyTorch package (data, models, preprocessing, train, eval, utils)
-    ├── results/                  # Internal evaluation metrics, training curves & confusion matrices
-    ├── results_external/         # Messidor-2 external evaluation, calibration & error analysis CSVs/plots
-    ├── results_gradcam/          # Grad-CAM visualizations for correct & misclassified Messidor-2 samples
-    ├── run_experiment.py         # Single-seed training and test evaluation entry point
-    ├── run_multiseed.py          # Multi-seed training & bootstrap CI evaluation (APTOS)
-    ├── run_week6.py              # Automated DDR architecture, resolution & preprocessing ablation runner
-    ├── evaluate_external.py      # Zero-shot external evaluation on Messidor-2
-    ├── calibrate_threshold.py    # Temperature scaling (ECE) & operating threshold selection
-    ├── make_week7_figures.py     # Generation of external evaluation, calibration & ROC plots
-    ├── error_analysis.py         # Quantitative error breakdown across DDR test and Messidor-2
-    ├── gradcam_messidor.py       # Ensemble Grad-CAM heatmap generation on Messidor-2
-    └── requirements.txt          # Python dependencies
+```text
+fundus-dr-detection/
+├── configs/                  # YAML experiment configurations (APTOS & DDR backbones, resolutions, filters)
+├── notebooks/                # Exploratory Data Analysis (EDA) & Google Colab training/evaluation notebooks
+├── scripts/                  # Data preparation (DDR border cropping, OCT extraction) & helper utilities
+├── splits/                   # Leakage-free train/val/test CSV splits (kaggle_splits.csv, ddr_splits.csv)
+├── src/                      # Modular PyTorch package (data, models, preprocessing, train, eval, utils)
+├── results/                  # Internal evaluation metrics, training curves & confusion matrices
+├── results_external/         # Messidor-2 external evaluation, calibration & error analysis CSVs/plots
+├── results_gradcam/          # Grad-CAM visualizations for correct & misclassified Messidor-2 samples
+├── run_experiment.py         # Single-seed training and test evaluation entry point
+├── run_multiseed.py          # Multi-seed training & bootstrap CI evaluation (APTOS)
+├── run_week6.py              # Automated DDR architecture, resolution & preprocessing ablation runner
+├── evaluate_external.py      # Zero-shot external evaluation on Messidor-2
+├── calibrate_threshold.py    # Temperature scaling (ECE) & operating threshold selection
+├── make_week7_figures.py     # Generation of external evaluation, calibration & ROC plots
+├── error_analysis.py         # Quantitative error breakdown across DDR test and Messidor-2
+├── gradcam_messidor.py       # Ensemble Grad-CAM heatmap generation on Messidor-2
+└── requirements.txt          # Python dependencies
+```
 
 *(Individual weekly milestones are preserved in separate `feature/week*` branches for full auditability.)*
 
 ---
 
-## Datasets
+## Datasets & Data Integrity
 
 | Dataset | Role | Cleaned Images | Split & Preparation Details |
 | :--- | :--- | :---: | :--- |
@@ -110,9 +151,11 @@ Without any domain adaptation or fine-tuning, the 3-seed ensemble of **Efficient
 ### 4. Calibration, Operating Threshold & Error Analysis (`DDR EfficientNet-B0 512×512`)
 - **Temperature Scaling (T = 1.525):** Learned on DDR validation, cutting Expected Calibration Error (ECE) roughly in half across all datasets (`0.040 → 0.019` on DDR val, `0.079 → 0.035` on DDR test, and `0.143 → 0.069` on Messidor-2).
 - **Youden Operating Threshold (t = 0.385):** Selected strictly on DDR validation (`P(class 2–4) >= 0.385`), yielding **81.0% sensitivity / 95.5% specificity** on DDR test and **81.2% sensitivity / 90.1% specificity** on Messidor-2.
-- **Adjacent-Stage Error Structure:** `79.2%` of misclassifications on Messidor-2 occur between adjacent severity grades, and `92 of 94` missed referable cases are borderline `Moderate (2)` cases predicted as `Mild (1)` or `No DR (0)`-no `Severe (3)` cases were ever missed.
+- **Adjacent-Stage Error Structure:** `79.2%` of misclassifications on Messidor-2 occur between adjacent severity grades, and `92 of 94` missed referable cases are borderline `Moderate (2)` cases predicted as `Mild (1)` or `No DR (0)` — no `Severe (3)` cases were ever missed.
 
-### 5. Visual Results & Grad-CAM Explainability
+---
+
+## Visual Results & Grad-CAM Explainability
 
 | DDR Resolution Ablation (`results/`) | Confusion Matrix on Messidor-2 (`results_external/`) |
 | :---: | :---: |
@@ -124,39 +167,76 @@ Without any domain adaptation or fine-tuning, the 3-seed ensemble of **Efficient
 
 ---
 
+## Core Modules & Pipeline Artifacts
+
+- **Configurations & Splits (`configs/`, `splits/`):** Reproducible YAML setups and leakage-free train/val/test CSV splits.
+- **Training & Ablation Runners (`run_experiment.py`, `run_multiseed.py`, `run_week6.py`):** Single-seed, multi-seed, and DDR resolution/preprocessing entry points.
+- **External Validation & Calibration (`evaluate_external.py`, `calibrate_threshold.py`, `make_week7_figures.py`):** Zero-shot Messidor-2 evaluation, temperature scaling, ROC/threshold plots.
+- **Diagnostics & Explainability (`error_analysis.py`, `gradcam_messidor.py`):** Error breakdowns and ensemble Grad-CAM outputs.
+
+---
+
 ## Installation & Usage
+
+> **Note:** Komande ispod su privremeni nacrt — zamijeni/dopuni ih tačnim komandama od kolega i tvojim komandama čim ih objedinite.
 
 ### 1. Environment Setup
 
-    git clone https://github.com/lanamal/fundus-dr-detection.git
-    cd fundus-dr-detection
-    pip install -r requirements.txt
+```bash
+git clone [https://github.com/lanamal/fundus-dr-detection.git](https://github.com/lanamal/fundus-dr-detection.git)
+cd fundus-dr-detection
+# TODO: dodati kreiranje/aktivaciju okruženja (venv/conda) i specifične GPU/CUDA korake kolega
+pip install -r requirements.txt
+```
 
 ### 2. Data Preparation & Model Training
 
-    # Prepare active-retina border-cropped DDR images (512x512)
-    python scripts/prepare_ddr.py
-
-    # Run a single baseline experiment (APTOS, seed 42)
-    python run_experiment.py --config configs/effnet_b0_kaggle_seed42.yaml
-
-    # Run multi-seed baseline comparison on APTOS (5 seeds x 3 models)
-    python run_multiseed.py
-
-    # Run DDR architecture, resolution & preprocessing ablations (3 seeds x 7 configs)
-    python run_week6.py
+```bash
+# TODO: zamijeniti/potvrditi tačne argumente i putanje prema komandama kolega
+python scripts/prepare_ddr.py
+python run_experiment.py --config configs/effnet_b0_kaggle_seed42.yaml
+python run_multiseed.py
+python run_week6.py
+```
 
 ### 3. External Evaluation, Calibration & Grad-CAM Analysis
 
-    # Zero-shot evaluation on Messidor-2
-    python evaluate_external.py
+```bash
+python evaluate_external.py
+python calibrate_threshold.py
+python make_week7_figures.py
+python error_analysis.py
+python gradcam_messidor.py
+```
 
-    # Temperature scaling & clinical threshold optimization
-    python calibrate_threshold.py
+---
 
-    # Generate external evaluation, calibration & ROC figures
-    python make_week7_figures.py
+## Benchmark Environment & Reproducibility
 
-    # Quantitative error analysis & ensemble Grad-CAM visualizations
-    python error_analysis.py
-    python gradcam_messidor.py
+- **Hardware & OS:** `TODO` (upisati korištene CPU/GPU/VRAM specifikacije, OS i CUDA verziju — npr. Colab/lokalne radne stanice)
+- **Deterministic & Statistical Controls:** Leakage-free dataset splits, multi-seed evaluation, bootstrap 95% CI, and validation-only temperature/threshold fitting.
+- **Archived Artifacts:** Model checkpoints and datasets are stored in the [Google Drive Archive](https://drive.google.com/drive/folders/1PoMoTYy81WVv12QbulgGrLRlXQ7QCWL0?usp=sharing).
+
+---
+
+## Troubleshooting & Known Limitations
+
+- **Domain Shift & Calibration Drift:** Zero-shot transfer from DDR to Messidor-2 lowers raw QWK and increases pre-calibration ECE (`0.143`), mitigated via temperature scaling (`T = 1.525`).
+- **Borderline Referable Cases:** Missed referable screenings are predominantly borderline `Moderate (2)` cases rather than `Severe (3)` cases.
+- **Memory & Resolution Trade-Offs:** `512×512` inputs deliver the strongest QWK and stability, but require higher VRAM and longer training times than `224×224`.
+- **Local Setup / Paths:** `TODO` (dodati eventualne napomene za dataset putanje, `feature/week*` grane ili verzije paketa).
+
+---
+
+## Future Work
+
+- Domain adaptation / lightweight fine-tuning on multi-center clinical cohorts.
+- Subgroup fairness and acquisition-device sensitivity analysis.
+- Expanded uncertainty quantification and clinician-in-the-loop review workflows.
+
+---
+
+## Conclusion
+
+Across internal benchmarks and zero-shot external validation on Messidor-2, **EfficientNet-B0 at `512×512` with retinal border cropping** provides the strongest balance of accuracy, calibration, and cross-domain generalization, while post-hoc temperature scaling and Youden thresholding make referable DR screening substantially more reliable.
+```[cite: 1]
