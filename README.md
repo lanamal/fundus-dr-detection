@@ -1,7 +1,7 @@
 <div align="center">
-    
+
 <img src="https://drive.google.com/thumbnail?id=14vNqbYu1Xz3lVqlZKG0ZMiyWBOmgA8BV&sz=w1000" alt="Team FOVELUM Logo" width="300"/>
-    
+
 # Deep-Learning Based Detection of Diabetic Retinopathy from Retinal Fundus Images
 
 **Team FOVELUM** · Faculty of Electrical Engineering, University of Sarajevo (2026/2027)  
@@ -37,7 +37,7 @@
 
 ## Overview
 
-This repository contains the modular, reproducible PyTorch pipeline developed for automated **5-class Diabetic Retinopathy (DR) grading** on the International Clinical Diabetic Retinopathy (ICDR) scale (`0 - No DR`, `1 - Mild`, `2 - Moderate`, `3 - Severe`, `4 - Proliferative DR`) as well as binary **referable DR** screening (`classes 2–4`).
+This repository contains the modular, reproducible PyTorch pipeline developed for automated **5-class Diabetic Retinopathy (DR) grading** on the International Clinical Diabetic Retinopathy (ICDR) scale (`0 - No DR`, `1 - Mild`, `2 - Moderate`, `3 - Severe`, `4 - Proliferative DR`) as well as binary **referable DR** screening (`classes 2-4`).
 
 Following an 8-week research and engineering plan, the project systematically evaluates:
 1. **Cross-architecture benchmarks** across CNN and Vision Transformer backbones (`EfficientNet-B0`, `ResNet50`, `Swin-Tiny`) under a unified training protocol (weighted cross-entropy loss, cosine annealing, early stopping on validation QWK, multi-seed ensembles).
@@ -104,7 +104,7 @@ fundus-dr-detection/
 | :--- | :--- | :---: | :--- |
 | **Kaggle APTOS 2019** (`224×224`) | Initial baseline & multi-seed benchmark | 3,473 | Stratified 70 / 15 / 15 split (`seed=42`, 2,431 / 521 / 521); MD5 & pHash (`d=0`) deduplicated |
 | **DDR** | Primary training & ablation dataset | 12,422 | Predefined split: 6,216 train / 2,484 val / 3,722 test; ungradable class removed, MD5 deduplicated, active retina border-cropped (`39.1%` black borders removed) |
-| **Messidor-2** | Independent external test set | 1,744 | 100% zero-shot external evaluation (`512×512` cropped fundus images from 874 patients across 3 French hospitals) |
+| **Messidor-2** | Independent external test set | 1,744 | 1,748 total images from 874 patients captured with a **Topcon TRC NW6** camera across 3 French hospitals; 1,744 gradable images (`512×512`) used for 100% zero-shot external evaluation |
 
 ---
 
@@ -113,14 +113,14 @@ fundus-dr-detection/
 ### 1. Multi-Seed Baseline Comparison on Kaggle APTOS (`224×224`, 5 Seeds)
 Evaluated on the independent APTOS test split (`521` images) across 5 seeds (`42, 123, 456, 789, 1024`):
 
-| Model | Seeds | QWK (mean ± std) | Ensemble QWK [95% CI] | Macro F1 (mean ± std) | Accuracy | Referable Sens. | Referable Spec. | ROC-AUC |
+| Model | Seeds | QWK (mean ± std) | Ensemble QWK 95% CI | Macro F1 (mean ± std) | Accuracy | Referable Sens. | Referable Spec. | ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Swin-Tiny** | 5 | **0.8978 ± 0.0107** | **0.8896-0.9345** | 0.6668 ± 0.0220 | 0.8096 ± 0.0181 | 0.8673 ± 0.0470 | **0.9724 ± 0.0189** | **0.9888 ± 0.0030** |
-| **EfficientNet-B0** | 5 | 0.8758 ± 0.0161 | 0.8834-0.9331 | **0.6688 ± 0.0317** | **0.8180 ± 0.0237** | **0.9029 ± 0.0083** | 0.9448 ± 0.0143 | 0.9809 ± 0.0026 |
-| **ResNet50** | 5 | 0.8742 ± 0.0154 | 0.8641-0.9140 | 0.6281 ± 0.0155 | 0.7831 ± 0.0159 | 0.8257 ± 0.0231 | 0.9674 ± 0.0101 | 0.9821 ± 0.0043 |
+| **Swin-Tiny** | 5 | **0.8978 ± 0.0107** | **[0.8896; 0.9345]** | 0.6668 ± 0.0220 | 0.8096 ± 0.0181 | 0.8673 ± 0.0470 | **0.9724 ± 0.0189** | **0.9888 ± 0.0030** |
+| **EfficientNet-B0** | 5 | 0.8758 ± 0.0161 | [0.8834; 0.9331] | **0.6688 ± 0.0317** | **0.8180 ± 0.0237** | **0.9029 ± 0.0083** | 0.9448 ± 0.0143 | 0.9809 ± 0.0026 |
+| **ResNet50** | 5 | 0.8742 ± 0.0154 | [0.8641; 0.9140] | 0.6281 ± 0.0155 | 0.7831 ± 0.0159 | 0.8257 ± 0.0231 | 0.9674 ± 0.0101 | 0.9821 ± 0.0043 |
 
 ### 2. Architecture, Resolution & Preprocessing Ablation on DDR Test Set (`3,722` Images, 3 Seeds)
-Increasing input resolution from `224×224` to `512×512` proved to be the most decisive factor for preserving subtle microvascular lesions (microaneurysms and dot hemorrhages), increasing QWK by **+0.1362** while cutting inter-seed variance nearly threefold:
+Increasing input resolution from `224×224` to `512×512` proved to be the most decisive factor for preserving subtle microvascular lesions (microaneurysms and dot hemorrhages), increasing QWK by **+0.1362** while cutting inter-seed variance nearly threefold. The 3-seed **EfficientNet-B0 (`512×512`)** ensemble achieves a QWK of **0.850** on the DDR test set (per-seed mean `0.8424 ± 0.0031`):
 
 | Experiment | Backbone | Resolution | Preprocessing | QWK (mean ± std) | Macro F1 | Accuracy | Referable Sens. | Referable Spec. |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -150,7 +150,7 @@ Without any domain adaptation or fine-tuning, the 3-seed ensemble of **Efficient
 
 ### 4. Calibration, Operating Threshold & Error Analysis (`DDR EfficientNet-B0 512×512`)
 - **Temperature Scaling (T = 1.525):** Learned on DDR validation, cutting Expected Calibration Error (ECE) roughly in half across all datasets (`0.040 → 0.019` on DDR val, `0.079 → 0.035` on DDR test, and `0.143 → 0.069` on Messidor-2).
-- **Youden Operating Threshold (t = 0.385):** Selected strictly on DDR validation (`P(class 2–4) >= 0.385`), yielding **81.0% sensitivity / 95.5% specificity** on DDR test and **81.2% sensitivity / 90.1% specificity** on Messidor-2.
+- **Youden Operating Threshold (t = 0.385):** Selected strictly on DDR validation (`P(class 2-4) >= 0.385`), yielding **81.0% sensitivity / 95.5% specificity** on DDR test and **81.2% sensitivity / 90.1% specificity** on Messidor-2.
 - **Adjacent-Stage Error Structure:** `79.2%` of misclassifications on Messidor-2 occur between adjacent severity grades, and `92 of 94` missed referable cases are borderline `Moderate (2)` cases predicted as `Mild (1)` or `No DR (0)` — no `Severe (3)` cases were ever missed.
 
 ---
@@ -178,7 +178,7 @@ Without any domain adaptation or fine-tuning, the 3-seed ensemble of **Efficient
 
 ## Installation & Usage
 
-> **Note:** Komande ispod su privremeni nacrt — zamijeni/dopuni ih tačnim komandama od kolega i tvojim komandama čim ih objedinite.
+> **Note:** dodavanje komandi.
 
 ### 1. Environment Setup
 
@@ -222,20 +222,22 @@ python gradcam_messidor.py
 ## Troubleshooting & Known Limitations
 
 - **Domain Shift & Calibration Drift:** Zero-shot transfer from DDR to Messidor-2 lowers raw QWK and increases pre-calibration ECE (`0.143`), mitigated via temperature scaling (`T = 1.525`).
+- **Messidor-2 Subset Heterogeneity:** Exploratory analysis by filename pattern shows that the `IM*.JPG` subset (`687` images) accounts for nearly all false positives (`76 of 90`) and `0→2` errors (`58 of 60`), compared to `2005*_PP.png` (`1,057` images).
+- **Local Images (Poliklinika Svjetlost):** The `10` images received from Poliklinika Svjetlost (`5` patients) are **OCT printouts** (*Optopol REVO* 3D surface renders) rather than fundus photographs, so they could only be inspected qualitatively and not used for training or quantitative evaluation.
 - **Borderline Referable Cases:** Missed referable screenings are predominantly borderline `Moderate (2)` cases rather than `Severe (3)` cases.
 - **Memory & Resolution Trade-Offs:** `512×512` inputs deliver the strongest QWK and stability, but require higher VRAM and longer training times than `224×224`.
-- **Local Setup / Paths:** `TODO` (dodati eventualne napomene za dataset putanje, `feature/week*` grane ili verzije paketa).
+- **Research Prototype & Regulatory Notice:** This system is a research prototype and does not replace ophthalmologist examination. Demographic bias (age, sex, ethnicity) has not been evaluated, and clinical deployment would require formal clinical validation and regulatory compliance (including medical device regulations and the EU AI Act).
 
 ---
 
 ## Future Work
 
-- Domain adaptation / lightweight fine-tuning on multi-center clinical cohorts.
-- Subgroup fairness and acquisition-device sensitivity analysis.
-- Expanded uncertainty quantification and clinician-in-the-loop review workflows.
+- Acquisition of a local fundus dataset with ophthalmologist grading for clinical validation in Bosnia and Herzegovina.
+- Patient-level splitting and bootstrap confidence intervals, warmup phase for Swin-Tiny, more seeds, and evaluation of RETFound with stronger compute.
+- Subgroup fairness, acquisition-device sensitivity analysis, and clinician-in-the-loop review workflows.
 
 ---
+
 ## Conclusion
 
-Across internal benchmarks and zero-shot external validation on Messidor-2, **EfficientNet-B0 at `512×512` with retinal border cropping** provides the strongest balance of accuracy, calibration, and cross-domain generalization, while post-hoc temperature scaling and Youden thresholding make referable DR screening substantially more reliable.
-```[cite: 1]
+Across internal benchmarks and zero-shot external validation on Messidor-2, **EfficientNet-B0 at `512×512` with retinal border cropping** provides the strongest balance of accuracy, calibration, and cross-domain generalization (DDR test ensemble QWK `0.850`, per-seed mean `0.842`; Messidor-2 ensemble QWK `0.727`, ROC-AUC `0.925`), while post-hoc temperature scaling and Youden thresholding (`t = 0.385`) yield `81.2%` sensitivity and `90.1%` specificity on Messidor-2.
