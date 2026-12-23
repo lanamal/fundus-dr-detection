@@ -13,6 +13,5 @@ tqdm
 pyyaml
 scipy
 pypdfium2
-
-
-
+streamlit
+opencv-python-headless

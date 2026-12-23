@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 # ==========================================
 st.set_page_config(
     page_title="Fovelum - Detekcija dijabetičke retinopatije",
-    page_icon="icon.png",
+    page_icon="assets/icon.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -177,11 +177,11 @@ st.markdown(
 # KONSTANTE IZ PROJEKTA
 # ==========================================
 CLASS_NAMES = [
-    "0 — Nema bolesti",
-    "1 — Blaga",
-    "2 — Umjerena",
-    "3 — Teška",
-    "4 — Proliferativna",
+    "0 - Nema bolesti",
+    "1 - Blaga",
+    "2 - Umjerena",
+    "3 - Teška",
+    "4 - Proliferativna",
 ]
 
 TEMPERATURE = 1.525       # Naučeno na DDR validacionom skupu
@@ -253,45 +253,36 @@ def load_ensemble(paths):
     return models, errors
 
 
+def normalize_cam(cam):
+    cam = cam - cam.min()
+    return cam / cam.max() if cam.max() > 0 else cam
+
+
 def compute_ensemble_and_gradcam(models, x: torch.Tensor, use_temp: bool):
-    """Računa prosječne vjerovatnoće i prosječnu Grad-CAM mapu preko svih seed-ova."""
-    probs_list, cams_list = [], []
+    """Prvo prosjek vjerovatnoća, zatim kalibracija; Grad-CAM za klasu ansambla."""
+    with torch.no_grad():
+        probs = np.mean([F.softmax(m(x), dim=1)[0].cpu().numpy() for m in models], axis=0)
+    pred_cls = int(np.argmax(probs))
 
+    cams = []
     for model in models:
-        activations, gradients = {}, {}
+        store = {}
+        hook = model.bn2.register_forward_hook(lambda _m, _i, out: store.update(a=out))
+        with torch.enable_grad():
+            logits = model(x)
+            acts = store["a"]
+            grad = torch.autograd.grad(logits[0, pred_cls], acts)[0]
+        hook.remove()
+        w = grad.mean(dim=(2, 3), keepdim=True)
+        cam = F.relu((w * acts).sum(dim=1, keepdim=True))
+        cam = F.interpolate(cam, size=x.shape[-2:], mode="bilinear", align_corners=False)
+        cams.append(normalize_cam(cam[0, 0].detach().cpu().numpy()))
 
-        def fwd_hook(_, __, output):
-            activations["value"] = output
+    if use_temp:
+        probs = np.clip(probs, 1e-8, 1) ** (1 / TEMPERATURE)
+        probs = probs / probs.sum()
 
-        def bwd_hook(_, grad_in, grad_out):
-            gradients["value"] = grad_out[0]
-
-        h_fwd = model.conv_head.register_forward_hook(fwd_hook)
-        h_bwd = model.conv_head.register_full_backward_hook(bwd_hook)
-
-        model.zero_grad()
-        logits = model(x)
-        if use_temp:
-            logits = logits / TEMPERATURE
-        probs = F.softmax(logits, dim=1)
-        pred_cls = int(torch.argmax(probs, dim=1).item())
-        logits[0, pred_cls].backward()
-
-        act = activations["value"][0]
-        grad = gradients["value"][0]
-        weights = grad.mean(dim=(1, 2))
-        cam = F.relu((weights[:, None, None] * act).sum(dim=0)).detach().cpu().numpy()
-        cam = cv2.resize(cam, (IMG_SIZE, IMG_SIZE))
-        if cam.max() > 0:
-            cam = (cam - cam.min()) / (cam.max() - cam.min())
-
-        probs_list.append(probs.detach().cpu().numpy()[0])
-        cams_list.append(cam)
-        h_fwd.remove()
-        h_bwd.remove()
-
-    return np.mean(probs_list, axis=0), np.mean(cams_list, axis=0)
-
+    return probs, normalize_cam(np.mean(cams, axis=0))
 
 # ==========================================
 # ZAGLAVLJE
@@ -421,7 +412,7 @@ elif source_mode == "OCT primjeri (Svjetlost)":
         raw_img = Image.open(chosen_oct)
         sample_note = (
             "Pogrešan modalitet (3D OCT ispis, a ne fundus fotografija). "
-            "Služi za ilustraciju promjene domene — predikcije na ovim slikama nemaju kliničko značenje."
+            "Služi za ilustraciju promjene domene - predikcije na ovim slikama nemaju kliničko značenje."
         )
 
 else:
@@ -475,8 +466,8 @@ if raw_img is not None:
                 f"""
                 <div class="status-card status-referable">
                     <div class="status-eyebrow">Skrining odluka</div>
-                    <div class="status-headline">Referable DR — preporučen pregled</div>
-                    <div class="status-detail">P(klase 2–4) = {p_referable*100:.1f}% &nbsp;≥&nbsp; prag t = {threshold:.3f}</div>
+                    <div class="status-headline">Referable DR - preporučen pregled</div>
+                    <div class="status-detail">P(klase 2-4) = {p_referable*100:.1f}% &nbsp;≥&nbsp; prag t = {threshold:.3f}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -500,7 +491,7 @@ if raw_img is not None:
                 <div class="metric-card">
                     <div class="metric-label">Predviđeni stadij</div>
                     <div class="metric-value">Klasa {pred_class}</div>
-                    <div class="metric-sub">{CLASS_NAMES[pred_class].split("—")[1].strip()}</div>
+                    <div class="metric-sub">{CLASS_NAMES[pred_class].split("-")[1].strip()}</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">Pouzdanost</div>
