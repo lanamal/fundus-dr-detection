@@ -92,6 +92,8 @@ def main():
 
         if len(preds_files) != len(grp):
             print(f"[UPOZORENJE] {model_name}: N_seeds={len(grp)}, ali pronađeno {len(preds_files)} _preds.csv fajlova!")
+        else:
+            print(f"[OK] {model_name}: svih {len(preds_files)} _preds.csv fajlova pronađeno.")
 
         ci = bootstrap_test_metrics(preds_files, n_boot=args.n_boot)
 
@@ -115,7 +117,9 @@ def main():
     out_csv = os.path.join(args.results_dir, "week5_summary.csv")
     summary_df.to_csv(out_csv, index=False)
 
-    print("\n=== TABELA POREĐENJA MODELA (5. SEDMICA) ===")
+    pd.set_option("display.max_columns", None)
+    pd.set_option("display.width", 1000)
+    print("\n=== NOVA TABELA POREĐENJA MODELA (5. SEDMICA) ===")
     print(summary_df.to_string(index=False))
     print(f"\nSačuvano u: {out_csv}")
 
