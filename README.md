@@ -205,7 +205,7 @@ For GPU training, install the PyTorch build that matches your CUDA version.
 streamlit run app.py
 ```
 
-Upload a fundus photograph (JPG/PNG). The OCT examples are not distributed because they originate from patient data.
+Upload a fundus photograph (JPG/PNG). The OCT examples are not distributed because they originate from patient data; authorised users can place them locally in `data/oct_crops/` (ignored by git).
 
 ### Data preparation and training
 
