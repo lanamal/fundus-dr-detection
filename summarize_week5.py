@@ -11,36 +11,37 @@ def bootstrap_test_metrics(preds_files: list, n_boot: int = 1000, seed: int = 42
     if not preds_files:
         return {}
 
-    dfs = [pd.read_csv(p) for p in preds_files]
-    y_true = dfs[0]["y_true"].values
-    prob_cols = ["p0", "p1", "p2", "p3", "p4"]
-    avg_probs = np.mean([d[prob_cols].values for d in dfs], axis=0)
-
     rng = np.random.default_rng(seed)
-    n = len(y_true)
     stats = {"qwk": [], "macro_f1": [], "accuracy": [], "ref_sens": [], "ref_spec": [], "ref_auc": []}
 
-    for _ in range(n_boot):
-        idx = rng.integers(0, n, size=n)
-        yt = y_true[idx]
-        pr = avg_probs[idx]
-        yp = np.argmax(pr, axis=1)
+    for pf in preds_files:
+        df_p = pd.read_csv(pf)
+        y_true = df_p["y_true"].values
+        y_pred = df_p["y_pred"].values
+        probs = df_p[["p0", "p1", "p2", "p3", "p4"]].values
+        n = len(y_true)
 
-        stats["qwk"].append(cohen_kappa_score(yt, yp, weights="quadratic"))
-        stats["macro_f1"].append(f1_score(yt, yp, average="macro", zero_division=0))
-        stats["accuracy"].append(accuracy_score(yt, yp))
+        for _ in range(n_boot):
+            idx = rng.integers(0, n, size=n)
+            yt = y_true[idx]
+            yp = y_pred[idx]
+            pr = probs[idx]
 
-        yt_ref = (yt >= 2).astype(int)
-        yp_ref = (yp >= 2).astype(int)
-        p_ref = pr[:, 2] + pr[:, 3] + pr[:, 4]
+            stats["qwk"].append(cohen_kappa_score(yt, yp, weights="quadratic"))
+            stats["macro_f1"].append(f1_score(yt, yp, average="macro", zero_division=0))
+            stats["accuracy"].append(accuracy_score(yt, yp))
 
-        tn, fp, fn, tp = confusion_matrix(yt_ref, yp_ref, labels=[0, 1]).ravel()
-        stats["ref_sens"].append(tp / (tp + fn) if (tp + fn) > 0 else 0.0)
-        stats["ref_spec"].append(tn / (tn + fp) if (tn + fp) > 0 else 0.0)
-        try:
-            stats["ref_auc"].append(roc_auc_score(yt_ref, p_ref))
-        except ValueError:
-            pass
+            yt_ref = (yt >= 2).astype(int)
+            yp_ref = (yp >= 2).astype(int)
+            p_ref = pr[:, 2] + pr[:, 3] + pr[:, 4]
+
+            tn, fp, fn, tp = confusion_matrix(yt_ref, yp_ref, labels=[0, 1]).ravel()
+            stats["ref_sens"].append(tp / (tp + fn) if (tp + fn) > 0 else 0.0)
+            stats["ref_spec"].append(tn / (tn + fp) if (tn + fp) > 0 else 0.0)
+            try:
+                stats["ref_auc"].append(roc_auc_score(yt_ref, p_ref))
+            except ValueError:
+                pass
 
     ci = {}
     for k, vals in stats.items():
@@ -88,6 +89,12 @@ def main():
         row = {"Model": model_name, "N_seeds": len(grp)}
         preds_pattern = model_prefix_map.get(model_name, "")
         preds_files = sorted(glob.glob(os.path.join(args.results_dir, preds_pattern))) if preds_pattern else []
+
+        if len(preds_files) != len(grp):
+            print(f"[UPOZORENJE] {model_name}: N_seeds={len(grp)}, ali pronađeno {len(preds_files)} _preds.csv fajlova!")
+        else:
+            print(f"[OK] {model_name}: svih {len(preds_files)} _preds.csv fajlova pronađeno.")
+
         ci = bootstrap_test_metrics(preds_files, n_boot=args.n_boot)
 
         for col, label, ci_key in metrics_cols:
@@ -110,7 +117,9 @@ def main():
     out_csv = os.path.join(args.results_dir, "week5_summary.csv")
     summary_df.to_csv(out_csv, index=False)
 
-    print("\n=== TABELA POREĐENJA MODELA (5. SEDMICA) ===")
+    pd.set_option("display.max_columns", None)
+    pd.set_option("display.width", 1000)
+    print("\n=== NOVA TABELA POREĐENJA MODELA (5. SEDMICA) ===")
     print(summary_df.to_string(index=False))
     print(f"\nSačuvano u: {out_csv}")
 
