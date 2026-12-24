@@ -49,7 +49,8 @@ Following an 8-week research and engineering plan, the project systematically ev
 
 **Demo:** [watch on Google Drive](https://drive.google.com/drive/folders/1yZxKaKFn-iJG5e_wT4AlpNxNcih-YVX1?usp=sharing). The Streamlit app is included in `app.py`, see [Installation & Usage](#installation--usage).
 
----
+
+## Project Poster
 
 <p align="center"><img src="assets/posterFovelum.png" alt="FOVELUM Project Poster" width="850"/></p>
 
@@ -171,7 +172,7 @@ Without any domain adaptation or fine-tuning, the 3-seed ensemble of **Efficient
 
 - **Configurations & Splits (`configs/`, `splits/`):** Reproducible YAML setups and deduplicated train/val/test CSV splits.
 - **Training & Ablation Runners (`run_experiment.py`, `run_multiseed.py`, `run_week6.py`):** Single-seed, multi-seed, and DDR resolution/preprocessing entry points.
-- **External Validation & Calibration (`evaluate_external.py`, `calibrate_threshold.py`, `make_week7_figures.py`):** Zero-shot Messidor-2 evaluation, temperature scaling, ROC/threshold plots.
+- **External Validation & Calibration (`evaluate_external.py`, `calibrate_threshold.py`, `make_week7_figures.py`):** Zero-shot Messidor-2 evaluation ([Kaggle copy](https://www.kaggle.com/datasets/mariaherrerot/messidor2preprocess)), temperature scaling, ROC/threshold plots.
 - **Diagnostics & Explainability (`error_analysis.py`, `gradcam_messidor.py`):** Error breakdowns and ensemble Grad-CAM outputs.
 
 ---
