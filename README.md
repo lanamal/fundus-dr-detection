@@ -47,14 +47,11 @@ Following an 8-week research and engineering plan, the project systematically ev
 
 *(All trained model checkpoints, preprocessed datasets, and supplementary project materials are archived in the [Google Drive Archive](https://drive.google.com/drive/folders/1PoMoTYy81WVv12QbulgGrLRlXQ7QCWL0?usp=sharing).)*
 
-*(A local Streamlit demo is included in `app.py`, see [Installation & Usage](#installation--usage). A link to a hosted demo will be added later.)*
+**Demo:** [watch on Google Drive](https://drive.google.com/drive/folders/1yZxKaKFn-iJG5e_wT4AlpNxNcih-YVX1?usp=sharing). The Streamlit app is included in `app.py`, see [Installation & Usage](#installation--usage).
 
 ---
 
-<!-- Poster: add assets/poster.png, then replace this comment and the line below with:
-<p align="center"><img src="assets/poster.png" alt="FOVELUM Project Poster" width="850"/></p>
--->
-*Coming soon.*
+<p align="center"><img src="assets/posterFovelum.png" alt="FOVELUM Project Poster" width="850"/></p>
 
 ---
 
