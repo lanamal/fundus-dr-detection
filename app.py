@@ -243,7 +243,7 @@ def load_ensemble(paths):
             continue
         try:
             model = timm.create_model("efficientnet_b0", pretrained=False, num_classes=5)
-            ckpt = torch.load(p, map_location=DEVICE, weights_only=False)
+            ckpt = torch.load(p, map_location=DEVICE, weights_only=True)
             state_dict = ckpt.get("model_state_dict", ckpt) if isinstance(ckpt, dict) else ckpt
             model.load_state_dict(state_dict)
             model.to(DEVICE).eval()
@@ -328,9 +328,9 @@ with st.sidebar:
     col_b1, col_b2 = st.columns(2)
     if "threshold" not in st.session_state:
         st.session_state.threshold = YOUDEN_THRESHOLD
-    if col_b1.button("Youden 0,385", use_container_width=True):
+    if col_b1.button("Youden 0,385", width="stretch"):
         st.session_state.threshold = YOUDEN_THRESHOLD
-    if col_b2.button("Ref. 0,500", use_container_width=True):
+    if col_b2.button("Ref. 0,500", width="stretch"):
         st.session_state.threshold = 0.500
 
     threshold = st.slider(
@@ -429,7 +429,7 @@ else:
             "Odaberi vizualizaciju iz izvještaja:",
             gradcam_files,
         )
-        st.image(chosen_gc, caption=chosen_gc, use_container_width=True)
+        st.image(chosen_gc, caption=chosen_gc, width="stretch")
 
 # ==========================================
 # INFERENCIJA I PRIKAZ REZULTATA
@@ -455,7 +455,7 @@ if raw_img is not None:
         st.image(
             overlay,
             caption=f"Cropovano na 512 × 512 px · Grad-CAM intenzitet {cam_alpha:.2f}",
-            use_container_width=True,
+            width="stretch"
         )
 
     with col_res:
