@@ -33,6 +33,7 @@
 - [Troubleshooting & Known Limitations](#troubleshooting--known-limitations)
 - [Future Work](#future-work)
 - [Conclusion](#conclusion)
+- [License](#license)
 
 ## Overview
 
@@ -259,3 +260,14 @@ python gradcam_messidor.py --images_dir <MESSIDOR>
 ## Conclusion
 
 Across internal benchmarks and zero-shot external validation on Messidor-2, **EfficientNet-B0 at `512×512` with retinal border cropping** provides the strongest internal performance and cross-domain generalization (DDR test ensemble QWK `0.850`, per-seed mean `0.842`; Messidor-2 ensemble QWK `0.727`, ROC-AUC `0.925`), while post-hoc temperature scaling and Youden thresholding (`t = 0.385`) yield `81.2%` sensitivity and `90.1%` specificity on Messidor-2.
+
+---
+
+## License
+
+- **Code:** MIT License (see [LICENSE](LICENSE)).
+- **Datasets:** Not redistributed here. DDR is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en):
+  T. Li et al., *Diagnostic assessment of deep learning algorithms for diabetic retinopathy screening*, Information Sciences, vol. 501, pp. 511–522, 2019, doi: [10.1016/j.ins.2019.06.011](https://doi.org/10.1016/j.ins.2019.06.011).
+  APTOS 2019 and Messidor-2 are used under the terms of their respective sources.
+- **Trained weights and DDR-derived files** ([checkpoints](https://drive.google.com/drive/folders/1C6PuW6lBhstDh7-G6iwy3hrQfqTTyWNo?usp=sharing), [`splits/ddr_splits.csv`](splits/ddr_splits.csv)): for non-commercial, academic use only, under CC BY-NC-SA 4.0.
+- **Clinical images** from Poliklinika Svjetlost are not included.
